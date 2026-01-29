@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Personal Notes</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 25px;
+      width: 350px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: #667eea;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #667eea;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #5563d6;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    li {
+      background: #f4f4f4;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .empty {
+      text-align: center;
+      color: #777;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>📝 My Notes</h1>
+
+    <div class="input-group">
+      <input id="note" placeholder="Write a note..." />
+      <button onclick="addNote()">Add</button>
+    </div>
+
+    <ul id="notes"></ul>
+  </div>
+
+  <script>
+    async function loadNotes() {
+      const res = await fetch("http://localhost:5000/notes");
+      const notes = await res.json();
+
+      const notesList = document.getElementById("notes");
+
+      if (notes.length === 0) {
+        notesList.innerHTML = `<li class="empty">No notes yet</li>`;
+        return;
+      }
+
+      notesList.innerHTML =
+        notes.map(n => `<li>${n.content}</li>`).join("");
+    }
+
+    async function addNote() {
+      const input = document.getElementById("note");
+      const content = input.value.trim();
+
+      if (!content) return;
+
+      await fetch("http://localhost:5000/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content })
+      });
+
+      input.value = "";
+      loadNotes();
+    }
+
+    loadNotes();
+  </script>
+</body>
+</html>
